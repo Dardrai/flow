@@ -12,7 +12,7 @@ import type * as DesktopBackendManager from "./DesktopBackendManager.ts";
 import * as ServiceVersionSync from "./ServiceVersionSync.ts";
 import type { ServiceDiscoveryResult } from "./serviceDiscovery.ts";
 
-const FORK = "DaRealHansForSure/flow";
+const FORK = "Dardrai/flow";
 const UPSTREAM = "samyakkkk/flow";
 
 const release = (version: string, repository: string | null) => ({ version, repository });

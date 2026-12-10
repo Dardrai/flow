@@ -17,7 +17,7 @@ import * as NodeSqlite from "node:sqlite";
 const { DatabaseSync } = NodeSqlite;
 
 // Flow fork: releases and updates come from this fork.
-const repository = "DaRealHansForSure/flow";
+const repository = "Dardrai/flow";
 const tagPattern = /^flow-v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const assetName = "flow-source.tar.gz";
 const macAssetName = "flow-browser-darwin-arm64.tar.gz";

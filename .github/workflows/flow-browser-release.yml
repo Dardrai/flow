@@ -222,6 +222,6 @@ jobs:
           # flow-cloud-cli-v* mirror: this fork's CLIs only read flow-v* tags.
           notes=$(node release-scripts/scripts/fork/changelog-section.mjs "$version" release-scripts/CHANGELOG.md) ||
             notes="See CHANGELOG.md for the changes in $version."
-          notes+=$'\n\n'"To install Flow, follow the [install guide](https://github.com/DaRealHansForSure/flow/blob/main/docs/user/install.md)."
+          notes+=$'\n\n'"To install Flow, follow the [install guide](https://github.com/Dardrai/flow/blob/main/docs/user/install.md)."
           node release-scripts/scripts/publish-release-assets.mjs "$FLOW_TAG" release-browser \
             --title "Flow $version" --target "$FLOW_COMMIT" --notes "$notes" --latest

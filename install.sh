@@ -63,8 +63,8 @@ FLOW_ASSET="flow-browser-$FLOW_TARGET.tar.gz"
 # The copy attached to a release is pinned to it; the repository copy follows the latest CLI release.
 FLOW_VERSION='__FLOW_CLI_VERSION__'
 case "$FLOW_VERSION" in
-  *[!0-9.]*|'') FLOW_URL=https://github.com/DaRealHansForSure/flow/releases/latest/download ;;
-  *) FLOW_URL="https://github.com/DaRealHansForSure/flow/releases/download/flow-v$FLOW_VERSION" ;;
+  *[!0-9.]*|'') FLOW_URL=https://github.com/Dardrai/flow/releases/latest/download ;;
+  *) FLOW_URL="https://github.com/Dardrai/flow/releases/download/flow-v$FLOW_VERSION" ;;
 esac
 printf 'Downloading the Flow CLI (Node is included)…\n'
 curl --fail --show-error --location --retry 2 --connect-timeout 20 --max-time 900 \

@@ -15,7 +15,7 @@ const assert = NodeAssert;
 const fs = NodeFSP;
 const { join } = NodePath;
 
-const THIS_REPOSITORY = "DaRealHansForSure/flow";
+const THIS_REPOSITORY = "Dardrai/flow";
 const OTHER_REPOSITORY = "samyakkkk/flow";
 const RELEASE_API = `https://api.github.com/repos/${THIS_REPOSITORY}/releases/tags/`;
 
@@ -111,7 +111,7 @@ test("replaces the same version from another repository in its own directory", a
   const foreign = await installForeignRelease(f.home, "flow-v1.2.0", { recordRepository: false });
   await installVersion(f.home, "1.2.0", f);
   const current = await fs.realpath(join(f.home, "current"));
-  assert.equal(current, `${foreign}-DaRealHansForSure-flow`);
+  assert.equal(current, `${foreign}-Dardrai-flow`);
   assert.equal((await currentReceipt(f.home)).repository, THIS_REPOSITORY);
   // The other repository's build stays, untouched, for a manual rollback.
   await fs.access(join(foreign, "flow-release.json"));

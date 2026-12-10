@@ -11,13 +11,13 @@
     "onDarkSource": "assets/brand/wordmark-on-dark.svg"
   },
   "links": {
-    "website": "https://github.com/DaRealHansForSure/flow",
-    "releases": "https://github.com/DaRealHansForSure/flow/releases",
-    "support": "https://github.com/DaRealHansForSure/flow/issues",
+    "website": "https://github.com/Dardrai/flow",
+    "releases": "https://github.com/Dardrai/flow/releases",
+    "support": "https://github.com/Dardrai/flow/issues",
     "legalWebsite": "https://t3.codes",
-    "repository": "https://github.com/DaRealHansForSure/flow",
-    "iosDownload": "https://github.com/DaRealHansForSure/flow/releases",
-    "androidDownload": "https://github.com/DaRealHansForSure/flow/releases"
+    "repository": "https://github.com/Dardrai/flow",
+    "iosDownload": "https://github.com/Dardrai/flow/releases",
+    "androidDownload": "https://github.com/Dardrai/flow/releases"
   },
   "mark": {
     "viewBox": "0 0 693 693",

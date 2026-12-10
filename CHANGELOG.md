@@ -15,6 +15,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   automatically". Both machines need this version; an expired or revoked link still needs linking
   again with a new pairing code.
 
+### Changed
+
+- **Releases come from Dardrai/flow.** The `flow` command, `install.sh`, `install.ps1` and the
+  app's links download from Dardrai/flow releases. A machine installed from DaRealHansForSure/flow
+  switches once by running this fork's `install.sh`.
+
 ## [0.2.4] - 2026-11-11
 
 ### Added

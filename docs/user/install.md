@@ -27,13 +27,13 @@ them.
 2. In a normal terminal, not in a Flow chat, list what the backup will hold:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/DaRealHansForSure/flow/release/scripts/fork/backup-brain.sh | bash -s -- --dry-run
+   curl -fsSL https://raw.githubusercontent.com/Dardrai/flow/release/scripts/fork/backup-brain.sh | bash -s -- --dry-run
    ```
 
 3. Take the backup. The service is stopped for the copy and started again afterwards:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/DaRealHansForSure/flow/release/scripts/fork/backup-brain.sh | bash -s -- --stop-service
+   curl -fsSL https://raw.githubusercontent.com/Dardrai/flow/release/scripts/fork/backup-brain.sh | bash -s -- --stop-service
    ```
 
 4. Copy the new `~/Backups/flow-<date>-<time>` folder to another disk.
@@ -46,7 +46,7 @@ in the same folder lists the commands to put them back. From a checkout of this 
 ## Install with bash
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/DaRealHansForSure/flow/release/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Dardrai/flow/release/install.sh | bash
 ```
 
 The installer verifies the release archive's SHA-256 checksum and installs the
@@ -57,7 +57,7 @@ automatically on first use.
 When you run it in a terminal, the installer starts Flow and opens it in your
 browser. Afterwards `flow` starts or reuses that service and opens it again;
 `flow --no-open` prints the link instead, for a machine without a browser.
-Installing does not add a desktop app: the [desktop app](https://github.com/DaRealHansForSure/flow/releases)
+Installing does not add a desktop app: the [desktop app](https://github.com/Dardrai/flow/releases)
 is a separate download, and both use the same local service and Brain.
 
 The optional terminal command is installed in `~/.local/bin`. Add that directory
@@ -117,7 +117,7 @@ Linux Brain support requires Ubuntu 24.04 or compatible system libraries
 bundled native database.
 
 ```bash
-git clone --branch main --single-branch https://github.com/DaRealHansForSure/flow.git
+git clone --branch main --single-branch https://github.com/Dardrai/flow.git
 cd flow
 bash scripts/install-flow.sh
 export PATH="$HOME/.local/bin:$PATH"

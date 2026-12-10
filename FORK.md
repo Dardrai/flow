@@ -1,6 +1,7 @@
 # This fork of Flow
 
-This repository is [DaRealHansForSure/flow](https://github.com/DaRealHansForSure/flow). It
+This repository is [Dardrai/flow](https://github.com/Dardrai/flow), a fork of
+[DaRealHansForSure/flow](https://github.com/DaRealHansForSure/flow). It
 builds on two projects: [T3 Code](https://github.com/pingdotgg/t3code), a desktop and web app
 for running coding agents, and [Flow](https://github.com/samyakkkk/flow), which adds a Brain to
 T3 Code (a knowledge graph of your code, conversation notes, Auto-Docs and Auto-Skills). This
@@ -150,7 +151,7 @@ every change.
 ### Install and updates
 
 - **Installs and updates come from this fork.** The `flow` command, `install.sh`, `install.ps1`
-  and the app's links point at DaRealHansForSure/flow, so `flow update` and the desktop updater
+  and the app's links point at Dardrai/flow, so `flow update` and the desktop updater
   follow this fork's releases. A machine that has upstream Flow switches once, either by
   accepting the service update the desktop app offers or by running this fork's `install.sh`.
   [Back up first](./docs/user/install.md#back-up-an-existing-flow-first).
