@@ -6,7 +6,7 @@ Updated: 2026-12-16 08:15
 
 - **Topic:** Manage Brains in the UI, and `/clear` for chats
 - **Goal:** rename, delete and choose the icon of a local Brain; `/clear` replaces a chat with an empty one
-- **Branch:** feat/brain-rename-delete and feat/chat-clear, each from develop; merged for release 0.2.6
+- **Branch:** feat/brain-management-and-clear, three commits from develop; released in 0.2.6
 - **Last step done:** focused tests, typecheck, lint and a click-through in an isolated Flow
 - **Next step:** the owner opens the pull requests
 - **Open questions / blockers:** the mobile app has no `/clear`; `flowApplyBrowserUpdate` missing in
