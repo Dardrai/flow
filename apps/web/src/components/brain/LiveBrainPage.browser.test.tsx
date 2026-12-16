@@ -14,6 +14,7 @@ type ReadResult = AsyncResult.AsyncResult<BrainResponse, Error>;
 const runtime = vi.hoisted(() => ({
   isReady: false,
   hasEnvironment: true,
+  hasOtherComputer: false,
   prepared: false,
   phase: "connecting" as EnvironmentConnectionPhase,
   execute: vi.fn(),
@@ -32,6 +33,15 @@ vi.mock(import("../../state/environments"), async (original) => ({
             label: "My computer",
             connection: { phase: runtime.phase, error: null },
           },
+          ...(runtime.hasOtherComputer
+            ? [
+                {
+                  environmentId: "other",
+                  label: "Other computer",
+                  connection: { phase: runtime.phase, error: null },
+                },
+              ]
+            : []),
         ]
       : [],
   })) as never,
@@ -91,6 +101,7 @@ function setup({
 } = {}) {
   runtime.isReady = connected;
   runtime.hasEnvironment = true;
+  runtime.hasOtherComputer = false;
   runtime.prepared = connected;
   runtime.phase = connected ? "connected" : "connecting";
   runtime.finishRead = () => {};
@@ -119,6 +130,34 @@ function finishRead(result: ReadResult) {
 function succeed(state: BrainState) {
   return finishRead(AsyncResult.success({ state, error: null, createdWorkspaceId: null }));
 }
+
+it("switches computers on the page and offers Edit only for a loaded Brain", async () => {
+  setup({ connected: true });
+  runtime.hasOtherComputer = true;
+  // The page starts its 2 s poll on mount.
+  using _timers = fakeTimers();
+  await using screen = await render(page("local", "brain"));
+  const edit = screen.getByRole("button", { name: "Edit", exact: true });
+  await expect.element(edit).not.toBeInTheDocument();
+  await succeed({
+    ...emptyState,
+    workspaces: [
+      {
+        id: "brain",
+        name: "My brain",
+        cli: "codex",
+        sources: [],
+        knowledge: { entities: [], edges: [], memories: [] },
+      },
+    ],
+  });
+  await expect.element(edit).toBeInTheDocument();
+  await expect.element(screen.getByLabelText("Brain computer")).toBeInTheDocument();
+
+  runtime.hasOtherComputer = false;
+  await screen.rerender(page("local", "brain"));
+  await expect.element(screen.getByLabelText("Brain computer")).not.toBeInTheDocument();
+});
 
 describe("Brain startup", () => {
   it("waits for the catalog and prepared connection, then shows creation only after a successful empty read", async () => {

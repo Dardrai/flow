@@ -1,6 +1,6 @@
 # Rename, restyle or delete a Brain
 
-Select the Brain on the **Brain** page and open **Brain settings** (the gear). Renaming keeps
+Select the Brain on the **Brain** page and choose **Edit** next to it. Renaming keeps
 its knowledge, projects and chats connected. **Choose icon** picks an icon, emoji or letters, shown
 on every device that uses this computer.
 

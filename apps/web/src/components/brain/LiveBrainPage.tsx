@@ -12,7 +12,7 @@ import type {
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
 import * as Option from "effect/Option";
-import { PlusIcon, SettingsIcon } from "lucide-react";
+import { PencilIcon, PlusIcon } from "lucide-react";
 import { brainCommand } from "../../state/brain";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useEnvironments, usePrimaryEnvironmentId } from "../../state/environments";
@@ -71,7 +71,7 @@ export function LiveBrainPage({
   selectedWorkspaceId: string | null;
   selectedEnvironmentId: string | null;
   onSelectionChange: (workspaceId: string | null, environmentId: string | null) => void;
-  /** Open Brain settings on arrival, for links that ask to change the Brain's agent. */
+  /** Open the Brain's edit dialog on arrival, for links that ask to change the Brain's agent. */
   openSettings?: boolean;
   onSettingsClosed?: () => void;
 }) {
@@ -95,17 +95,20 @@ export function LiveBrainPage({
       openSettings={openSettings}
       onSettingsClosed={onSettingsClosed}
       environmentSelector={
-        <SearchableSelect
-          label="Brain computer"
-          searchLabel="Search computers"
-          emptyLabel="No matching computers."
-          value={environmentId ?? ""}
-          options={environments.map((entry) => ({
-            value: entry.environmentId,
-            label: entry.label,
-          }))}
-          onChange={(value) => onSelectionChange(null, value)}
-        />
+        // With one computer there is nothing to switch.
+        environmentId && environments.length < 2 ? null : (
+          <SearchableSelect
+            label="Brain computer"
+            searchLabel="Search computers"
+            emptyLabel="No matching computers."
+            value={environmentId ?? ""}
+            options={environments.map((entry) => ({
+              value: entry.environmentId,
+              label: entry.label,
+            }))}
+            onChange={(value) => onSelectionChange(null, value)}
+          />
+        )
       }
     />
   );
@@ -218,7 +221,7 @@ function BrainController({
     : !environmentId
       ? {
           title: "Choose a brain computer",
-          description: "Open Brain settings to choose the computer that hosts your brain.",
+          description: "Choose the computer that hosts your brain at the top of this page.",
         }
       : connection?.phase === "offline"
         ? {
@@ -275,6 +278,7 @@ function BrainController({
         toolbar={
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
+              {environmentSelector}
               <BrainSelect
                 label="Current brain"
                 value={workspace?.id ?? ""}
@@ -286,6 +290,12 @@ function BrainController({
                 }))}
                 onChange={(value) => onSelectionChange(value, environmentId)}
               />
+              {workspace && (
+                <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)}>
+                  <PencilIcon size={14} />
+                  Edit
+                </Button>
+              )}
               <span className="text-xs text-muted-foreground">
                 {workspace?.remote
                   ? `Cloud · ${workspace.remote.status === "ready" ? "Connected" : "Unavailable"}`
@@ -303,15 +313,6 @@ function BrainController({
                 {workspace?.migration?.status === "transferring"
                   ? "Connecting cloud…"
                   : "Connect cloud"}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Brain settings"
-                data-header-control=""
-                onClick={() => setSettingsOpen(true)}
-              >
-                <SettingsIcon size={16} />
               </Button>
               {/* A computer that cannot host a Brain only connects to a Cloud one. */}
               {state?.localBrains === false ? null : (
@@ -412,7 +413,7 @@ function BrainController({
         onCreated={(id) => onSelectionChange(id, environmentId)}
       />
       <Dialog
-        open={settingsOpen}
+        open={settingsOpen && Boolean(workspace)}
         onOpenChange={(open) => {
           setSettingsOpen(open);
           if (!open) onSettingsClosed?.();
@@ -420,17 +421,11 @@ function BrainController({
       >
         <DialogPopup className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Brain settings</DialogTitle>
-            <DialogDescription>
-              {workspace?.name ?? "Choose where your brain runs."}
-            </DialogDescription>
+            <DialogTitle>Edit {workspace?.name}</DialogTitle>
+            <DialogDescription>Changes apply to this Brain only.</DialogDescription>
           </DialogHeader>
           <DialogPanel>
             <div className="space-y-5">
-              <div className="space-y-2">
-                <p className="text-sm">Computer</p>
-                {environmentSelector}
-              </div>
               {workspace?.remote && (
                 <div className="space-y-2">
                   <p className="text-sm break-all">{workspace.remote.endpoint}</p>
