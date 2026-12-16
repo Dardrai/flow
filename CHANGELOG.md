@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **/clear empties a chat.** It deletes the messages and the agent's memory of them and leaves an
+  empty chat with the same name, model, folder and pin, after the same confirmation as deleting.
+
 ## [0.2.4] - 2026-11-11
 
 ### Added

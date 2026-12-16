@@ -23,6 +23,7 @@ import {
   formatAssistantCitationForComposer,
   isPathSuggestionCurrent,
   replaceTextRange,
+  isClearCommand,
   isMcpCommand,
 } from "./composer-logic";
 import { carryDisplacedCustomAnswerIntoPrompt } from "./pendingUserInput";
@@ -243,6 +244,17 @@ describe("isMcpCommand", () => {
     ["show /mcp", false],
   ])("treats %j as the MCP command: %s", (text, expected) => {
     expect(isMcpCommand(text)).toBe(expected);
+  });
+});
+
+describe("isClearCommand", () => {
+  it.each([
+    ["/clear", true],
+    ["  /CLEAR  ", true],
+    ["/clear the cache", false],
+    ["/clearx", false],
+  ])("treats %j as the clear command: %s", (text, expected) => {
+    expect(isClearCommand(text)).toBe(expected);
   });
 });
 
