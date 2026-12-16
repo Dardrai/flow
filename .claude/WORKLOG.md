@@ -1,15 +1,16 @@
 # Worklog
 
-Updated: 2026-12-10 09:07
+Updated: 2026-12-16 08:15
 
 ## Current focus
 
-- **Topic:** Auto-renewal of linked environment (peer link) tokens
-- **Goal:** a valid link trades its own token for a fresh one in its last 10 days, no new pairing code
-- **Branch:** feat/peer-link-renewal (from main at 0.2.4), one commit, not pushed
-- **Last step done:** token exchange on `/oauth/mcp/token`, hourly renewal on the linking side, UI copy, tests
-- **Next step:** owner review; merge into develop, then release so both linked machines run it
-- **Open questions / blockers:** `flowApplyBrowserUpdate` missing in `CLIENT_GUARDED_RPC_SCOPES`; `origin/feat/windows-desktop` unmerged
+- **Topic:** Manage Brains in the UI, and `/clear` for chats
+- **Goal:** rename, delete and choose the icon of a local Brain; `/clear` replaces a chat with an empty one
+- **Branch:** feat/brain-rename-delete and feat/chat-clear, each from develop; merged for release 0.2.6
+- **Last step done:** focused tests, typecheck, lint and a click-through in an isolated Flow
+- **Next step:** the owner opens the pull requests
+- **Open questions / blockers:** the mobile app has no `/clear`; `flowApplyBrowserUpdate` missing in
+  `CLIENT_GUARDED_RPC_SCOPES`; `origin/feat/windows-desktop` unmerged
 
 ## Finished features
 
@@ -35,6 +36,7 @@ Updated: 2026-12-10 09:07
 
 ## History
 
+- 2026-12-16 08:15 - 0.2.6 cut with Brain rename, delete and icon, and `/clear`
 - 2026-12-10 09:07 - Linked environments renew their tokens (feat/peer-link-renewal), awaiting review
 - 2026-11-11 23:58 - 0.2.4 branches rebuilt and force-pushed; release run waits for the owner
 - 2026-11-11 23:27 - 0.2.4 cut from develop after PR #1; worklog compacted to the limits

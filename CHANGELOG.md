@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-16
+
 ### Added
 
 - **/clear empties a chat.** It deletes the messages and the agent's memory of them and leaves an
