@@ -17,6 +17,7 @@ export type ThreadActionMenuId =
   | "snooze"
   | `snooze:${string}`
   | "unsnooze"
+  | `group:${string}`
   | "rename"
   | "regenerate-title"
   | "mark-unread"
@@ -95,10 +96,16 @@ export interface ThreadActionMenuState {
   readonly canShareWithGuest?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
+  /** Fork: the submenu that files the thread in a sidebar group. */
+  readonly groupItem?: ContextMenuItem<`group:${string}`>;
 }
 
 /** Local navigation, read markers, and copying remain available to read-only clients. */
 export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean {
+  // Groups are this client's own sidebar layout.
+  if (action.startsWith("group:")) {
+    return false;
+  }
   return ![
     "find",
     "new-thread-on-branch",
@@ -166,6 +173,7 @@ export function buildThreadActionMenuItems(
               },
         ]
       : []),
+    ...(state.groupItem ? [state.groupItem] : []),
     { id: "rename", label: "Rename thread", icon: "pencil", separatorBefore: true },
     ...(state.supports.titleRegeneration
       ? [
