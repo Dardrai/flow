@@ -4,6 +4,7 @@ import {
   manageAgentIntegration,
   bindProjectWithAgentTools,
   installAgentTools,
+  updateAgentBrain,
   readAgentTools,
 } from "./agent-setup.ts";
 import {
@@ -32,6 +33,8 @@ const ANALYTICS_COMMANDS = new Set([
   "bindProject",
   "bindThread",
   "create",
+  "rename",
+  "delete",
   "configure",
   "import",
   "reindex",
@@ -260,7 +263,14 @@ export const brainHttpApiLayer = HttpApiBuilder.group(
               repositories = await runtime.listGithubRepositories(command.workspaceId);
             } else if (command.action === "listGithubBranches") {
               branches = await runtime.listGithubBranches(command.repository, command.workspaceId);
-            } else createdWorkspaceId = await runtime.command(command);
+            } else {
+              createdWorkspaceId = await runtime.command(command);
+              if (command.action === "rename") {
+                await updateAgentBrain(command.workspaceId, command.name.trim());
+              } else if (command.action === "delete") {
+                await updateAgentBrain(command.workspaceId, null);
+              }
+            }
           } catch (cause) {
             error = cause instanceof Error ? cause.message : "Brain operation failed.";
           }

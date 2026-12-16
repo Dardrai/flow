@@ -41,3 +41,27 @@ NodeTest.test("local creation propagates service failure instead of claiming suc
     /database unavailable/,
   );
 });
+
+NodeTest.test(
+  "deletion needs the Brain's exact name and then drops its folder bindings",
+  async () => {
+    const commands = [];
+    const agents = [];
+    const rpc = async (_binding, method, fields) => {
+      if (method === "state") return { workspaces: [{ id: "brain-id", name: "Test" }] };
+      commands.push(fields.command);
+      return null;
+    };
+    const remove = (confirm) =>
+      manageBrains(
+        ["delete", "--state-dir", "/isolated", "--brain", "brain-id", "--confirm", confirm],
+        rpc,
+        async (...args) => agents.push(args),
+      );
+    await NodeAssert.rejects(remove("Other"), /permanently deletes/);
+    NodeAssert.deepEqual(commands, []);
+    await remove("Test");
+    NodeAssert.deepEqual(commands, [{ action: "delete", workspaceId: "brain-id" }]);
+    NodeAssert.deepEqual(agents, [["brain-id", null]]);
+  },
+);

@@ -316,6 +316,14 @@ export const BrainCommand = Schema.Union([
     enabled: Schema.optionalKey(Schema.Boolean),
   }),
   Schema.Struct({ action: Schema.Literal("create"), name: Schema.String, cli: BrainCli }),
+  /** Fork: renames a local Brain. Everything else refers to a Brain by id. */
+  Schema.Struct({
+    action: Schema.Literal("rename"),
+    workspaceId: Schema.String,
+    name: Schema.String,
+  }),
+  /** Fork: permanently deletes a local Brain with its knowledge; a cloud Brain is disconnected. */
+  Schema.Struct({ action: Schema.Literal("delete"), workspaceId: Schema.String }),
   Schema.Struct({ action: Schema.Literal("configure"), workspaceId: Schema.String, cli: BrainCli }),
   /** Choose the agent on this computer that writes conversation notes. */
   Schema.Struct({

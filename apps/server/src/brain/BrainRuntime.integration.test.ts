@@ -617,6 +617,34 @@ describe("native brain persistence", () => {
           );
           expect(index.mock.calls.length - beforeRecovery).toBe(1);
           expect((await recovered.state()).workspaces[0]!.sources[0]!.status).toBe("ready");
+
+          const deletedId = first!.id;
+          await expect(
+            recovered.command({ action: "rename", workspaceId: deletedId, name: "second" }),
+          ).rejects.toThrow("already exists");
+          await recovered.command({ action: "rename", workspaceId: deletedId, name: " FIRST " });
+          expect((await recovered.state()).workspaces[0]).toMatchObject({
+            id: deletedId,
+            name: "FIRST",
+          });
+          expect(recovered.projectBrainId(otherProject.id)).toBe(deletedId);
+          await recovered.bindThread("own-brain-chat", deletedId);
+          await recovered.command({ action: "delete", workspaceId: deletedId });
+          const remaining = (await recovered.state()).workspaces;
+          expect(remaining.map((entry) => entry.name)).toEqual(["Second", "Race", "Alias"]);
+          expect(recovered.projectBrainId(otherProject.id)).toBeUndefined();
+          expect(recovered.projectBindings.threadChoice("own-brain-chat")).toBeNull();
+          const graphs = await recovered.dbGraphNames();
+          expect(graphs.filter((name) => name.includes(deletedId.replaceAll("-", "")))).toEqual([]);
+          expect(graphs).toContain(`brain_${remaining[0]!.id.replaceAll("-", "")}`);
+          for (const parent of ["workspaces", "capture"]) {
+            expect(await NodeFSP.readdir(NodePath.join(directory, "state", parent))).not.toContain(
+              deletedId,
+            );
+          }
+          expect(
+            decodeRegistry(await NodeFSP.readFile(file, "utf8")).map((entry) => entry.id),
+          ).toEqual(remaining.map((entry) => entry.id));
         });
       }),
   );

@@ -68,6 +68,7 @@ vi.mock("./BrainControls", () => ({
   CreateBrainDialog: () => null,
   cliName: (id: string) => id,
 }));
+vi.mock("./BrainIdentitySettings", () => ({ BrainIdentitySettings: () => null }));
 vi.mock("./BrainSources", () => ({ BrainSources: () => null, BrainIndexing: () => null }));
 
 import { LiveBrainPage } from "./LiveBrainPage";

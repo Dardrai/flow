@@ -1,3 +1,12 @@
+# Rename or delete a Brain
+
+Select the Brain on the **Brain** page and open **Brain settings** (the gear). Renaming keeps
+its knowledge, projects and chats connected.
+
+**Delete Brain** permanently removes a local Brain's knowledge graph, docs, skills and conversation
+notes. Its projects and chats stay, without a Brain. Cancel running indexing first. A Cloud Brain is
+managed where it is hosted; here you can only disconnect it.
+
 # Move your Brain to Cloud
 
 In **Brain**, select the local Brain you want to move, then choose **Connect cloud**.

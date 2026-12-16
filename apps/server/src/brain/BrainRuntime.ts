@@ -1,7 +1,7 @@
 import { projectRepositories, hasProjectRepositorySource } from "./project-repositories.ts";
 import type { GithubAccess } from "../../../../flow-t3/shared/runtime/src/github.ts";
 import { cloudSignInTarget, signInToCloud, CloudClient } from "./cloud-client.ts";
-import { ProjectBrainBindings } from "./project-bindings.ts";
+import { BrainNotFoundError, ProjectBrainBindings } from "./project-bindings.ts";
 import {
   brainResourceEnvironment,
   type BrainCurationOutputs,
@@ -551,7 +551,7 @@ export class BrainRuntime {
   }
   private workspace(id: string) {
     const workspace = this.workspaces.find((entry) => entry.id === id);
-    if (!workspace) throw new Error("Workspace not found.");
+    if (!workspace) throw new BrainNotFoundError();
     return workspace;
   }
   private flowGraph(workspace: Workspace) {
@@ -1000,11 +1000,7 @@ export class BrainRuntime {
       // The UI never offers this here; refuse it for any other caller too.
       if (!this.localBrains)
         throw new Error("This computer cannot host a Brain. Connect a Cloud Brain instead.");
-      const name = command.name.trim();
-      if (!name || name.length > 80)
-        throw new Error("Workspace name must contain 1–80 characters.");
-      if (this.workspaces.some((workspace) => workspace.name.toLowerCase() === name.toLowerCase()))
-        throw new Error("A brain with that name already exists.");
+      const name = this.availableName(command.name);
       if (!this.db?.isRunning)
         throw new Error("The local brain could not be started. Retry after checking the app logs.");
       if (!this.clis.find((cli) => cli.id === command.cli)?.installed)
@@ -1028,6 +1024,14 @@ export class BrainRuntime {
       return workspace.id;
     }
     const workspace = this.workspace(command.workspaceId);
+    if (command.action === "rename") {
+      await this.renameWorkspace(workspace, command.name);
+      return null;
+    }
+    if (command.action === "delete") {
+      await this.deleteWorkspace(workspace);
+      return null;
+    }
     if (command.action === "configureNotes") {
       // Notes are written on this computer even for a cloud Brain, so this
       // choice is local and never forwarded.
@@ -1170,6 +1174,95 @@ export class BrainRuntime {
       throw error;
     }
     return null;
+  }
+  private availableName(requested: string, current?: Workspace) {
+    const name = requested.trim();
+    if (!name || name.length > 80) {
+      throw new Error("Workspace name must contain 1–80 characters.");
+    }
+    const taken = this.workspaces.some(
+      (entry) => entry !== current && entry.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (taken) {
+      throw new Error("A brain with that name already exists.");
+    }
+    return name;
+  }
+  private async renameWorkspace(workspace: Workspace, requested: string) {
+    if (workspace.remote) {
+      throw new Error("Rename a cloud Brain on the server that hosts it.");
+    }
+    const name = this.availableName(requested, workspace);
+    const previous = workspace.name;
+    if (name === previous) {
+      return;
+    }
+    workspace.name = name;
+    try {
+      await this.save();
+    } catch (error) {
+      workspace.name = previous;
+      throw error;
+    }
+    // The graph's copy of the name is refreshed at every start, so a failure here heals itself.
+    if (this.db?.isRunning) {
+      await this.ensureWorkspaceGraph(workspace).catch(() => {});
+    }
+    // A worker reads the name once at startup; the next request starts one with the new name.
+    const worker = this.sessionWorkers.get(workspace.id);
+    this.sessionWorkers.delete(workspace.id);
+    if (worker) {
+      await (await worker).close();
+    }
+  }
+  private async deleteWorkspace(workspace: Workspace) {
+    if (workspace.remote) {
+      throw new Error("Disconnect a cloud Brain instead; its data stays on the server.");
+    }
+    const db = this.db;
+    if (!db?.isRunning) {
+      throw new Error("Start the local FalkorDB runtime before deleting a brain.");
+    }
+    if (workspace.sources.some((source) => active(source) || this.jobs.has(source.id))) {
+      throw new Error("Cancel indexing and wait for it to stop before deleting this brain.");
+    }
+    const previous = this.workspaces;
+    this.workspaces = this.workspaces.filter((entry) => entry !== workspace);
+    try {
+      await this.save();
+    } catch (error) {
+      this.workspaces = previous;
+      throw error;
+    }
+    // The Brain is gone from here on; a failure below only leaves data behind.
+    await this.projectBindings.forgetBrain(workspace.id);
+    this.captureBacklog.delete(workspace.id);
+    this.integrationConfigurations.delete(workspace.id);
+    const worker = this.sessionWorkers.get(workspace.id);
+    this.sessionWorkers.delete(workspace.id);
+    await worker?.then(
+      (started) => started.close({ drain: false }),
+      () => {},
+    );
+    const graphId = workspace.id.replaceAll("-", "");
+    const graphs = new Set(await db.list());
+    const removals = await Promise.allSettled([
+      ...[`brain_${graphId}`, `flow_brain_${graphId}`]
+        .filter((name) => graphs.has(name))
+        .map((name) => db.selectGraph(name).delete()),
+      ...["workspaces", "capture", "migration", "cloud-credentials"].map((parent) =>
+        NodeFSP.rm(NodePath.join(this.directory, parent, workspace.id), {
+          recursive: true,
+          force: true,
+        }),
+      ),
+    ]);
+    const failed = removals.find((result) => result.status === "rejected");
+    if (failed) {
+      throw new Error("The brain was deleted, but some of its stored data could not be removed.", {
+        cause: failed.reason,
+      });
+    }
   }
   private async enqueue(workspace: Workspace, source: Source) {
     const controller = new AbortController();
@@ -1374,6 +1467,8 @@ export class BrainRuntime {
       this.sessionWorkers.delete(workspace.id);
       pending = undefined;
     }
+    // A request that began before a deletion must not recreate the Brain's graph and files.
+    if (!this.workspaces.includes(workspace)) throw new BrainNotFoundError();
     if (!pending) {
       pending = (async () => {
         if (!this.db?.isRunning || this.closed)
@@ -1714,7 +1809,7 @@ export class BrainRuntime {
       .filter((file) => file.endsWith(".json"))
       .sort();
     if (!files.length) return;
-    if (workspace.migration) return;
+    if (workspace.migration || !this.workspaces.includes(workspace)) return;
     const worker = await this.sessionWorker(workspace);
     for (const filename of files) {
       const file = NodePath.join(directory, filename);
