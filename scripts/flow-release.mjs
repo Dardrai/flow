@@ -764,6 +764,8 @@ flow setup --brain ID [--folder PATH]               Bind a folder to a Brain
 flow setup --cloud URL --cloud-brain ID --enrollment-file FILE [--folder PATH]
 flow brains list
 flow brains create --name NAME --cli claude|codex|opencode
+flow brains rename --brain ID --name NAME
+flow brains delete --brain ID --confirm NAME        Permanently delete a local Brain
 flow agents install|uninstall|resolve|status|doctor|flush|remove [--folder PATH]
 flow status | flow stop | flow restart | flow service install|status|uninstall
 flow update [--check]        Updates also prepare at startup and every six hours; FLOW_AUTO_UPDATE=0 disables that.

@@ -28,6 +28,13 @@ const CHOICE_OFF = "off";
 /** A chat's own curation choices; a missing output follows its project or the global setting. */
 export type ChatCurationChoices = Partial<Record<BrainChatCurationOutput, boolean>>;
 
+/** The Brain was deleted or never existed here, so retrying cannot succeed (fork). */
+export class BrainNotFoundError extends Error {
+  constructor() {
+    super("Workspace not found.");
+  }
+}
+
 /** A repository's brain is independent of its checkout ids. Null records an explicit disconnect. */
 export class ProjectBrainBindings {
   private projects = new Map<ProjectId, string>();
@@ -118,6 +125,20 @@ export class ProjectBrainBindings {
   }
   async bind(id: ProjectId, workspace: string | null) {
     await this.persist({ ...this.choices, [this.key(id)]: workspace });
+  }
+  /** Disconnects every project and chat that chose a deleted Brain (fork). */
+  async forgetBrain(workspace: string) {
+    if (!Object.values(this.choices).includes(workspace)) {
+      return;
+    }
+    await this.persist(
+      Object.fromEntries(
+        Object.entries(this.choices).map(([key, choice]) => [
+          key,
+          choice === workspace ? null : choice,
+        ]),
+      ),
+    );
   }
   /**
    * A chat's own Brain choice (fork): a Brain id, null for an explicit "no

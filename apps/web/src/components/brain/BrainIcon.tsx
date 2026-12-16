@@ -6,6 +6,8 @@ import {
   OrbitIcon,
   SparklesIcon,
 } from "lucide-react";
+import type { BrainWorkspace } from "@t3tools/contracts";
+import { ChosenIcon } from "../ProjectFavicon";
 import { projectIconColorClassName } from "../../projectIconColors";
 import { cn } from "../../lib/utils";
 
@@ -18,8 +20,17 @@ const identities = [
   { icon: LightbulbIcon, color: "orange" },
 ] as const;
 
-/** Stable across renames and clients without fetching a separate image. */
-export function BrainIcon({ id, className }: { id: string; className?: string }) {
+/** The Brain's chosen icon, or one derived from its id that stays the same across renames. */
+export function BrainIcon({
+  brain: { id, icon: chosen },
+  className,
+}: {
+  brain: Pick<BrainWorkspace, "id" | "icon">;
+  className?: string;
+}) {
+  if (chosen) {
+    return <ChosenIcon icon={chosen} className={cn("size-4", className)} />;
+  }
   let hash = 2_166_136_261;
   for (let i = 0; i < id.length; i++) hash = Math.imul(hash ^ id.charCodeAt(i), 16_777_619);
   const { icon: Icon, color } = identities[(hash >>> 0) % identities.length]!;

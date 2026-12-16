@@ -2,7 +2,7 @@
 import { agentHome } from './agent-home.mjs';
 import { FLOW_ROUTING } from './routing.mjs';
 import { readJson, request, flush } from "./capture-replay.mjs";
-import { atomic, gitIdentity, resolveBinding, persistBinding, forgetBinding, eventFolder, repoLabel } from './resolve.mjs';
+import { atomic, gitIdentity, resolveBinding, persistBinding, forgetBinding, updateBrain, eventFolder, repoLabel } from './resolve.mjs';
 // Local-only bridge: credentials stay in the app's private endpoint descriptor.
 import * as NodeFSP from 'node:fs/promises';
 import * as NodeFS from 'node:fs';
@@ -205,6 +205,10 @@ export async function main(argv) {
     options[rest[i].slice(2)] = rest[i + 1];
   }
   if (action === 'mcp') return mcp(options.project);
+  if (action === 'rename-brain' || action === 'forget-brain') {
+    if (!options.brain || (action === 'rename-brain' && !options.name)) throw Error('Missing Brain or name.');
+    return updateBrain(options.brain, action === 'rename-brain' ? options.name : null);
+  }
   if (action === 'setup' && options.cloud) {
     if (!options['state-dir']) throw Error('Start Flow first and supply its --state-dir.');
     const { connectCloud } = await import('./cloud-setup.mjs');

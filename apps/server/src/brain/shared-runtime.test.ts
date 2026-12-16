@@ -11,6 +11,7 @@ const { join } = NodePath;
 import * as Schema from "effect/Schema";
 import { ProjectId, BrainState } from "@t3tools/contracts";
 import { serveSharedBrain, SharedBrainRuntime } from "./shared-runtime.ts";
+import { BrainNotFoundError } from "./project-bindings.ts";
 import type { BrainRuntime } from "./BrainRuntime.ts";
 import type { BrainCapture, BrainSessionContext } from "./session-worker.ts";
 const decodeProjectId = Schema.decodeUnknownSync(ProjectId);
@@ -56,7 +57,8 @@ it("shares tools and capture over authenticated transport while isolating projec
       sessions.push(context.session);
       return { content: [{ type: "text", text: "original orient" }] };
     },
-    captureBrainEvent: async (_id: string, capture: BrainCapture) => {
+    captureBrainEvent: async (id: string, capture: BrainCapture) => {
+      if (id === "deleted-brain") throw new BrainNotFoundError();
       captures.push(capture);
     },
   } as unknown as BrainRuntime;
@@ -84,6 +86,16 @@ it("shares tools and capture over authenticated transport while isolating projec
       "instance-b:same-thread",
     );
     expect((await a.state(decodeProjectId("unbound"))).workspaces).toEqual([]);
+    // An event queued for a Brain deleted elsewhere must not block the ones after it.
+    await a.projectBindings.bindThread("stale-thread", "deleted-brain");
+    await a.captureProjectEvent(project, {
+      context: { session: "stale-thread" },
+      receipt: "stale",
+      kind: "user_prompt",
+      data: { text: "lost" },
+    });
+    await a.drainCapture();
+    expect(await NodeFSP.readdir(join(root, "a", "capture"))).toEqual([]);
     await close();
     const capturedAt = new Date("2026-01-02T03:04:05.000Z");
     vi.useFakeTimers({ toFake: ["Date"] });

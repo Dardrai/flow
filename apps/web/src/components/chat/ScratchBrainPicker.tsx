@@ -82,7 +82,7 @@ export function ScratchBrainPicker(props: {
         ...brains.map((brain) => ({
           value: brain.id,
           label: brain.name,
-          icon: <BrainIcon id={brain.id} />,
+          icon: <BrainIcon brain={brain} />,
         })),
       ]}
       onChange={chooseBrain}

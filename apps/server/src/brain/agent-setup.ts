@@ -57,6 +57,23 @@ export function installAgentTools(input: {
   });
 }
 
+/** Folders bound for outside coding agents follow a Brain's new name, or its deletion (null). */
+export function updateAgentBrain(workspaceId: string, name: string | null) {
+  return serialized(async () => {
+    const args = name === null ? ["forget-brain"] : ["rename-brain", "--name", name];
+    try {
+      await execute(process.execPath, [connectorScript(), ...args, "--brain", workspaceId], {
+        env: connectorEnv(),
+        timeout: 10000,
+      });
+    } catch (cause) {
+      throw new Error("The brain was changed, but coding-agent folder bindings were not updated.", {
+        cause,
+      });
+    }
+  });
+}
+
 const decodeTools = Schema.decodeUnknownSync(BrainAgentTools);
 /** Which coding agents exist on this computer and which already carry Flow's registration. */
 export function readAgentTools() {

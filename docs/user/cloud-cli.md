@@ -49,6 +49,7 @@ local Brain and bind any folder that is not a checkout of one of its repositorie
 flow setup
 flow brains create --name "My projects" --cli claude
 flow brains list
+flow brains rename --brain <id> --name "New name"
 flow setup --brain <id> --folder /path/to/folder
 ```
 

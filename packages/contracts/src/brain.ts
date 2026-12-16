@@ -1,5 +1,6 @@
 import * as Schema from "effect/Schema";
 import { ProjectId, ThreadId } from "./baseSchemas.ts";
+import { ProjectIconOverride } from "./project.ts";
 
 export const BrainCli = Schema.Literals(["claude", "codex", "opencode"]);
 export type BrainCli = typeof BrainCli.Type;
@@ -127,6 +128,8 @@ export const BrainWorkspace = Schema.Struct({
   migration: Schema.optionalKey(BrainMigration),
   id: Schema.String,
   name: Schema.String,
+  /** Fork: the icon chosen on this computer; without one clients derive it from the id. */
+  icon: Schema.optionalKey(ProjectIconOverride),
   cli: BrainCli,
   /** The agent on this computer that writes conversation notes; differs from `cli` for a cloud Brain. */
   notesCli: Schema.optionalKey(BrainCli),
@@ -316,6 +319,20 @@ export const BrainCommand = Schema.Union([
     enabled: Schema.optionalKey(Schema.Boolean),
   }),
   Schema.Struct({ action: Schema.Literal("create"), name: Schema.String, cli: BrainCli }),
+  /** Fork: renames a local Brain. Everything else refers to a Brain by id. */
+  Schema.Struct({
+    action: Schema.Literal("rename"),
+    workspaceId: Schema.String,
+    name: Schema.String,
+  }),
+  /** Fork: a Brain's icon on this computer, also for a cloud Brain; null returns to the automatic one. */
+  Schema.Struct({
+    action: Schema.Literal("setIcon"),
+    workspaceId: Schema.String,
+    icon: Schema.NullOr(ProjectIconOverride),
+  }),
+  /** Fork: permanently deletes a local Brain with its knowledge; a cloud Brain is disconnected. */
+  Schema.Struct({ action: Schema.Literal("delete"), workspaceId: Schema.String }),
   Schema.Struct({ action: Schema.Literal("configure"), workspaceId: Schema.String, cli: BrainCli }),
   /** Choose the agent on this computer that writes conversation notes. */
   Schema.Struct({

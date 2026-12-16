@@ -171,6 +171,23 @@ export async function forgetBinding(common) {
   return changed;
 }
 
+/** Folder bindings of one Brain follow its new name, or are dropped with it when name is null. */
+export async function updateBrain(workspace, name) {
+  const file = NodePath.join(home(), 'config.json');
+  const config = await readJson(file, {});
+  const projects = Object.entries(config.projects ?? {}).filter(([, entry]) => entry?.connector && entry.workspace === workspace);
+  if (!projects.length) return;
+  for (const [project, entry] of projects) {
+    if (name === null) delete config.projects[project];
+    else entry.name = name;
+  }
+  await atomic(file, config);
+  if (name !== null) return;
+  for (const [project] of projects)
+    for (const directory of ['agent-capture', 'agent-sessions'])
+      await NodeFSP.rm(NodePath.join(home(), directory, project), { recursive: true, force: true });
+}
+
 function unbound(reason, extra = {}) {
   return { status: 'unbound', reason, ...extra };
 }

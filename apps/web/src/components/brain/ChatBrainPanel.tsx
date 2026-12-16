@@ -102,7 +102,7 @@ export function ChatBrainPanel({
         aria-label="Flow brain and conversation notes"
         role="region"
         title={brain?.name ?? (response ? "No brain connected" : "Brain")}
-        icon={brain ? <BrainIcon id={brain.id} /> : null}
+        icon={brain ? <BrainIcon brain={brain} /> : null}
         summary={consultedNodeCount > 0 ? `${consultedNodeCount} used` : null}
         actions={
           brain ? (

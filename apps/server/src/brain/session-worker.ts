@@ -222,8 +222,9 @@ export async function startSessionWorker(
       items: BrainDocumentSync[],
       contributor?: BrainContributor,
     ) => (await request("syncDocuments", { origin, items, contributor })) as BrainDocumentSyncAck[],
-    async close() {
-      if (!catalog && child.connected) {
+    /** Without drain, queued curation is dropped: its Brain is being deleted. */
+    async close({ drain = true }: { drain?: boolean } = {}) {
+      if (drain && !catalog && child.connected) {
         await request("integrationStop", {}).catch(() => {});
         await request("drain", {}).catch(() => {});
       }

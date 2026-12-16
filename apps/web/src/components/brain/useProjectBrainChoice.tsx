@@ -124,7 +124,7 @@ export function useProjectBrainChoice({ required = false }: { required?: boolean
                   ...(state?.workspaces ?? []).map((brain) => ({
                     value: brain.id,
                     label: brain.name,
-                    icon: <BrainIcon id={brain.id} />,
+                    icon: <BrainIcon brain={brain} />,
                   })),
                 ]}
                 onChange={setSelected}

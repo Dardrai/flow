@@ -3,7 +3,7 @@ import {
   normalizeHook,
   normalizeOpencodeMessage,
 } from "../../../../flow-t3/shared/orchestrator/src/ingest/adapters.ts";
-import { ProjectBrainBindings } from "./project-bindings.ts";
+import { BrainNotFoundError, ProjectBrainBindings } from "./project-bindings.ts";
 // @effect-diagnostics nodeBuiltinImport:off - Private local instance transport.
 // @effect-diagnostics globalFetch:off - Local transport outside the Effect runtime.
 // @effect-diagnostics globalTimers:off - Persisted capture retry lifecycle.
@@ -125,6 +125,7 @@ export async function serveSharedBrain(
       response.writeHead(401).end("{}");
       return;
     }
+    let method: (typeof Request.Type)["method"] | undefined;
     try {
       let body = "";
       for await (const chunk of request) {
@@ -132,6 +133,7 @@ export async function serveSharedBrain(
         if (body.length > 4 * 1024 * 1024) throw Error("Request too large");
       }
       const input = decodeRequest(JSON.parse(body));
+      method = input.method;
       if (!/^[a-zA-Z0-9-]{1,100}$/.test(input.instance)) throw Error("Invalid source instance");
       let result: unknown;
       switch (input.method) {
@@ -230,6 +232,12 @@ export async function serveSharedBrain(
       }
       response.end(JSON.stringify({ result }));
     } catch (error) {
+      // Queued conversation events retry until accepted, and one for a deleted Brain would
+      // hold back every event behind it.
+      if (error instanceof BrainNotFoundError && (method === "capture" || method === "hook")) {
+        response.end(JSON.stringify({ result: null }));
+        return;
+      }
       response.writeHead(503).end(
         JSON.stringify({
           error: error instanceof Error ? error.message : "Brain request failed",
@@ -463,7 +471,11 @@ export class SharedBrainRuntime implements BrainClient {
       });
   }
   async command(command: BrainCommand) {
-    return decodeWorkspaceId(await this.request("command", { command }));
+    const result = decodeWorkspaceId(await this.request("command", { command }));
+    if (command.action === "delete") {
+      await this.projectBindings.forgetBrain(command.workspaceId);
+    }
+    return result;
   }
   async brainDocument(workspaceId: string, documentId: string) {
     return decodeBrainDocument(
