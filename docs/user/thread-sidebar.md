@@ -76,7 +76,7 @@ files directly; see [Attach files](./composer.md#attach-files).
 On web and desktop, pinning or unpinning a thread keeps the sidebar at your current
 scroll position instead of following the thread to its new place in the list.
 
-Pinning does not prevent automatic settlement. Settling a thread removes its pin.
+A pinned thread is never settled automatically. Settling it yourself removes its pin.
 
 On web and desktop, drag a thread between sections to change its state. Drag a thread up into
 the pinned section to pin it at the spot you drop it; drag a pinned thread down into the active
@@ -130,6 +130,16 @@ Agents connected through T3 Code can use the same server-owned metadata workflow
 rename a thread, regenerate its title, or link and unlink a pull request. These changes
 appear on web, desktop, and mobile without requiring the originating browser to remain
 open.
+
+### Group chats by topic
+
+On web and desktop, right-click a thread and choose **Group → New group** to collect threads under a
+name of your own, such as a topic. Groups sit above the other threads. Drag threads into a group, out
+of it or within it; new activity does not change their order. Right-click a group's name to rename,
+move or delete it. Deleting a group keeps its threads.
+
+Adding a thread to a group pins it, and it stays pinned when you take it out. A snoozed or settled
+thread leaves the group until it is back. Each device keeps its own groups.
 
 ### Fold working threads (beta)
 

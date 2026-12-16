@@ -12,8 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Group chats by topic.** Right-click a chat and choose Group to collect chats under a name of your
+  own. Groups sit above the other chats and keep the order you drag them into. Each device keeps its
+  own groups.
 - **/clear empties a chat.** It deletes the messages and the agent's memory of them and leaves an
-  empty chat with the same name, model, folder and pin, after the same confirmation as deleting.
+  empty chat with the same name, model and folder in the same place in the sidebar, after the same
+  confirmation as deleting.
 - **Edit a Brain from its page.** The Brain page switches the computer and the Brain side by side, and
   Edit next to them changes the Brain on screen. It replaces the settings gear.
 - **Brain icons.** Edit has the project icon picker for a Brain: icons with a color, emoji or

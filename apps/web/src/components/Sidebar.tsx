@@ -1,3 +1,11 @@
+import {
+  applyChatGroupAction,
+  assignChatsToGroup,
+  chatGroupMenuItem,
+  updateChatGroups,
+} from "../chatGroups";
+import { useClearingChats } from "../clearingChats";
+import type { SidebarChatGroup } from "@t3tools/contracts/settings";
 import { attachSidebarTree, SIDEBAR_TREE_PROPS } from "../lib/sidebarTree";
 import { type EnvironmentId, type ScopedProjectRef } from "@t3tools/contracts";
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
@@ -259,6 +267,11 @@ import {
 } from "./sidebar/SidebarThreadRow";
 import { SidebarDraftBlock } from "./sidebar/SidebarDraftBlock";
 import {
+  chatGroupDropAt,
+  SidebarChatGroups,
+  type SidebarChatGroupView,
+} from "./sidebar/SidebarChatGroups";
+import {
   SidebarProjectFolderHeader,
   sidebarFolderRowId,
 } from "./sidebar/SidebarProjectFolderHeader";
@@ -396,6 +409,45 @@ function resolveDraggedOrders(input: {
   };
 }
 
+/** Fork: lifts grouped chats out of the open sections; snoozed and settled ones stay shelved. */
+function extractChatGroups(
+  partition: ReturnType<typeof partitionSidebarThreads>,
+  groups: readonly SidebarChatGroup[],
+  routeThreadKey: string | null,
+  hideEmpty: boolean,
+) {
+  const groupedKeys = new Set(groups.flatMap((group) => group.threadKeys));
+  const { pinnedThreads, activeThreads, workingThreads } = partition;
+  const grouped = new Map(
+    [...pinnedThreads, ...activeThreads, ...workingThreads]
+      .map((thread) => [threadShellKey(thread), thread] as const)
+      .filter(([key]) => groupedKeys.has(key)),
+  );
+  const ungrouped = (threads: readonly EnvironmentThreadShell[]) =>
+    grouped.size === 0 ? threads : threads.filter((thread) => !grouped.has(threadShellKey(thread)));
+  const chatGroups = groups.flatMap((group): SidebarChatGroupView[] => {
+    const threads = group.threadKeys.flatMap((key) => grouped.get(key) ?? []);
+    if (hideEmpty && threads.length === 0) return [];
+    return [
+      {
+        group,
+        threads: group.collapsed ? routeThreadOnly(threads, routeThreadKey) : threads,
+        hiddenThreads: group.collapsed
+          ? threads.filter((thread) => threadShellKey(thread) !== routeThreadKey)
+          : EMPTY_THREADS,
+      },
+    ];
+  });
+  return {
+    ...partition,
+    pinnedThreads: ungrouped(pinnedThreads),
+    activeThreads: ungrouped(activeThreads),
+    workingThreads: ungrouped(workingThreads),
+    groupedThreads: [...grouped.values()],
+    chatGroups,
+  };
+}
+
 function routeThreadOnly(
   threads: readonly EnvironmentThreadShell[],
   routeThreadKey: string | null,
@@ -475,7 +527,8 @@ function useSidebarThreads(input: {
   const settledVisibleCount =
     settledTail.scopeKey === projectScopeKey ? settledTail.count : SETTLED_TAIL_INITIAL_COUNT;
 
-  const partition = partitionSidebarThreads({
+  const storedChatGroups = useClientSettings((s) => s.sidebarChatGroups);
+  const partitioned = partitionSidebarThreads({
     threads,
     scopedProjectKeys,
     delegatedUnderParent,
@@ -486,9 +539,22 @@ function useSidebarThreads(input: {
     sortActiveBySend: folderGroups !== null || activeSortedBySend,
     clockKey: `${nowMinute}:${snoozeWakeClock}:${inboxReturnsVersion}`,
   });
+  const partition = extractChatGroups(
+    partitioned,
+    storedChatGroups,
+    routeRowThreadKey,
+    scopedProjectKeys !== null,
+  );
 
-  const { pinnedThreads, activeThreads, workingThreads, snoozedThreads, settledThreads } =
-    partition;
+  const {
+    pinnedThreads,
+    activeThreads,
+    workingThreads,
+    snoozedThreads,
+    settledThreads,
+    groupedThreads,
+    chatGroups,
+  } = partition;
   // Older settled threads load in pages; the shelf lists them only as far as they are loaded.
   const olderSettledShelf = useOlderSettledShelf({
     scopes: olderSettledScopes([...serverConfigs.keys()], scopedProjectKeys),
@@ -542,6 +608,7 @@ function useSidebarThreads(input: {
           };
         });
   const orderedThreads = [
+    ...chatGroups.flatMap((view) => view.threads),
     ...pinnedThreads,
     ...(projectFolders === null
       ? activeThreads
@@ -552,6 +619,7 @@ function useSidebarThreads(input: {
   ];
   const sectionByThreadKey = new Map<string, SidebarSection>();
   for (const [list, section] of [
+    [groupedThreads, "pinned"],
     [pinnedThreads, "pinned"],
     [activeThreads, "active"],
     [workingThreads, "working"],
@@ -567,6 +635,7 @@ function useSidebarThreads(input: {
     activeTimeOrdered: workingShelfEnabled || activeSortedBySend,
     activeSortedBySend,
     searchableThreads: [
+      ...groupedThreads,
       ...pinnedThreads,
       ...activeThreads,
       ...workingThreads,
@@ -1089,7 +1158,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             ),
           ),
         );
-  const threads = useQuietThreadShells();
+  const allThreads = useQuietThreadShells();
+  const clearingKeys = useClearingChats((state) => state.hiddenKeys);
+  const threads =
+    clearingKeys.size === 0
+      ? allThreads
+      : allThreads.filter((thread) => !clearingKeys.has(threadShellKey(thread)));
   const routeRowThreadKey =
     routeThreadRef === null
       ? null
@@ -1261,6 +1335,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     workingShelfEnabled,
     activeTimeOrdered,
     activeSortedBySend,
+    chatGroups,
     pinnedThreads,
     draggableThreadKeys,
     activeReorderableThreadKeys,
@@ -1684,6 +1759,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const finishThreadDrag = (started: boolean) => {
     dragSensorRef.current = null;
     contextDragKeyRef.current = null;
+    setGroupDropTargetId(null);
     endThreadContextDrag();
     if (started) {
       listMotionRef.current?.release();
@@ -1696,6 +1772,30 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const cancelThreadDrag = () => {
     dragSensorRef.current?.cancel();
   };
+  const attemptPin = (threadRef: ScopedThreadRef) => {
+    void (async () => {
+      const result = await pinThread(threadRef);
+      if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+        const error = squashAtomCommandFailure(result);
+        toastManager.add(
+          stackedThreadToast({
+            type: "error",
+            title: "Failed to pin thread",
+            description: error instanceof Error ? error.message : "An error occurred.",
+          }),
+        );
+      }
+    })();
+  };
+  // Pinned threads never settle on their own, so a grouped one stays in its group.
+  const pinGroupedThreads = useStableCallback((keys: readonly string[]) => {
+    for (const key of keys) {
+      const thread = threadByKeyRef.current.get(key);
+      if (thread && thread.pinnedAt == null && canOperateThreads([thread])) {
+        attemptPin(scopeThreadRef(thread.environmentId, thread.id));
+      }
+    }
+  });
   const contextDragThreads = (): ReadonlyArray<ScopedThreadRef> => {
     const key = contextDragKeyRef.current;
     if (key === null) return [];
@@ -1710,8 +1810,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const bounds = threadListRef.current?.getBoundingClientRect();
     return bounds !== undefined && (point.x < bounds.left || point.x > bounds.right);
   };
+  const [groupDropTargetId, setGroupDropTargetId] = useState<string | null>(null);
   const moveThreadContextDrag = (point: { x: number; y: number }) => {
-    const contextDrag = pointerOutsideThreadList(point);
+    const groupDrop = chatGroupDropAt(threadListRef.current, point);
+    setGroupDropTargetId(groupDrop?.groupId ?? null);
+    const contextDrag = groupDrop !== null || pointerOutsideThreadList(point);
     setDragState((current) =>
       current === null || current.contextDrag === contextDrag
         ? current
@@ -1728,6 +1831,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     return true;
   };
   const dropThreadContextDrag = (point: { x: number; y: number }) => {
+    const groupDrop = chatGroupDropAt(threadListRef.current, point);
+    if (groupDrop) {
+      const keys = contextDragThreads().map(scopedThreadKey);
+      updateChatGroups((groups) =>
+        assignChatsToGroup(groups, keys, groupDrop.groupId, groupDrop.beforeKey),
+      );
+      pinGroupedThreads(keys);
+      return true;
+    }
     if (!pointerOutsideThreadList(point)) return false;
     dropThreadContext(point, contextDragThreads());
     return true;
@@ -1817,21 +1929,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   ) {
     setOptimisticDrop(null);
   }
-  const attemptPin = (threadRef: ScopedThreadRef) => {
-    void (async () => {
-      const result = await pinThread(threadRef);
-      if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-        const error = squashAtomCommandFailure(result);
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: "Failed to pin thread",
-            description: error instanceof Error ? error.message : "An error occurred.",
-          }),
-        );
-      }
-    })();
-  };
   const attemptUnpin = (threadRef: ScopedThreadRef) => {
     void (async () => {
       const result = await confirmAndUnpinThread(threadRef);
@@ -1887,7 +1984,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     // Boring mode keeps a project the user filtered to, so it can start a thread.
     if (
       !hasProjectFolders &&
-      pinnedThreads.length +
+      chatGroups.length +
+        pinnedThreads.length +
         activeThreads.length +
         workingThreads.length +
         snoozedThreads.length +
@@ -1945,6 +2043,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projectFolders
       ?.map((folder) => `${folder.group.projectKey}:${folder.threads.length}`)
       .join("\n") ?? "",
+    chatGroups
+      .map((view) => `${view.group.id}:${view.threads.map(threadShellKey).join(",")}`)
+      .join("\n"),
     visibleDraftSessionCount,
     routeDraftIdForRows ?? "",
   ].join("\0");
@@ -2310,6 +2411,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   },
                 ]
               : []),
+            chatGroupMenuItem(threadKeys, `Group (${count})`),
             { id: "mark-unread", label: `Mark unread (${count})` },
             {
               id: "delete",
@@ -2322,6 +2424,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         ),
       );
       if (clicked._tag === "Failure" || clicked.value === null) return;
+      if (clicked.value.startsWith("group:")) {
+        if (applyChatGroupAction(clicked.value, threadKeys)) pinGroupedThreads(threadKeys);
+        clearSelection();
+        return;
+      }
       const actionTargets =
         clicked.value === "unpin"
           ? pinnedSelectedThreads
@@ -2592,6 +2699,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 canShareWithGuestAtom(threadRef.environmentId),
               ),
               canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+              groupItem: chatGroupMenuItem([threadKey]),
               supports: {
                 settlement: configLoaded,
                 autoSettleOptOut: supportsAutoSettleOptOut,
@@ -2606,6 +2714,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         );
         if (clicked._tag === "Failure" || clicked.value === null) return;
         if (threadActionRequiresOperate(clicked.value) && !checkThreadOperations([thread])) return;
+        if (clicked.value.startsWith("group:")) {
+          if (applyChatGroupAction(clicked.value, [threadKey])) pinGroupedThreads([threadKey]);
+          return;
+        }
         if (clicked.value?.startsWith("snooze:")) {
           const preset =
             clicked.value === "snooze:custom"
@@ -3219,6 +3331,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         section: SidebarSection,
                         // The tree row of the project folder this row sits in.
                         folderRow?: string,
+                        // Fork: the header row of the chat group this row sits in.
+                        groupRow?: string,
                       ) => {
                         const threadKey = scopedThreadKey(
                           scopeThreadRef(thread.environmentId, thread.id),
@@ -3236,17 +3350,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           <SortableThreadRow
                             key={threadKey}
                             sortableId={threadKey}
-                            contextDrag={isContextDrag}
+                            contextDrag={isContextDrag && groupRow === undefined}
                             sortableDisabled={
-                              projectFolders !== null ||
                               renamingThreadKey === threadKey ||
-                              !draggableThreadKeys.has(threadKey) ||
-                              optimisticDrop !== null
+                              (groupRow === undefined &&
+                                (projectFolders !== null ||
+                                  !draggableThreadKeys.has(threadKey) ||
+                                  optimisticDrop !== null))
                             }
                             thread={thread}
                             variant={rowVariant}
                             navigationParent={
                               folderRow ??
+                              groupRow ??
                               (section === "working" ||
                               section === "snoozed" ||
                               section === "settled"
@@ -3346,6 +3462,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onDraftContextMenu={handleDraftContextMenu}
                         />,
                       ];
+                      if (chatGroups.length > 0) {
+                        items.push(
+                          <SidebarChatGroups
+                            key="chat-groups"
+                            views={chatGroups}
+                            dropTargetId={groupDropTargetId}
+                            renderRow={(thread, groupRow) =>
+                              renderThreadRow(thread, "pinned", undefined, groupRow)
+                            }
+                          />,
+                        );
+                      }
                       for (const item of sidebarListItems) {
                         if (item.kind === "thread") {
                           // Folders draw active rows in their own place below.
@@ -3523,7 +3651,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           {!isSearchingThreads &&
           !hasProjectFolders &&
           visibleDraftSessionCount === 0 &&
-          pinnedThreads.length +
+          chatGroups.length +
+            pinnedThreads.length +
             activeThreads.length +
             workingThreads.length +
             snoozedThreads.length +

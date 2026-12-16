@@ -1,4 +1,5 @@
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { scopedThreadKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { applyChatGroupAction, chatGroupMenuItem } from "../chatGroups";
 import { requestCustomSnooze } from "../components/CustomSnoozeDialog";
 import { openGuestShareDialog } from "../components/chat/guestShareDialogState";
 import {
@@ -148,6 +149,7 @@ export function useThreadActionMenu(input: {
         snoozePresets,
         canShareWithGuest,
         canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+        groupItem: chatGroupMenuItem([scopedThreadKey(threadRef)]),
       });
       const clicked = await settlePromise(() => api.contextMenu.show(items, position));
       if (clicked._tag === "Failure" || clicked.value === null) return;
@@ -160,6 +162,20 @@ export function useThreadActionMenu(input: {
           "Thread action unavailable",
           new Error("This connection cannot change threads."),
         );
+        return;
+      }
+      if (action.startsWith("group:")) {
+        // Pinned threads never settle on their own, so a grouped one stays in its group.
+        if (
+          applyChatGroupAction(action, [scopedThreadKey(threadRef)]) &&
+          thread.pinnedAt == null &&
+          readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope)
+        ) {
+          const result = await pinThread(threadRef);
+          if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+            failureToast("Failed to pin thread", squashAtomCommandFailure(result));
+          }
+        }
         return;
       }
       if (action.startsWith("snooze:")) {
