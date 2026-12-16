@@ -54,6 +54,7 @@ import {
 import {
   type ComposerSubmissionIntent,
   collapseExpandedComposerCursor,
+  isClearCommand,
   isMcpCommand,
   parseStandaloneComposerSlashCommand,
 } from "../../composer-logic";
@@ -207,6 +208,8 @@ interface ComposerSendInput {
   readonly openUsageLimits: UsageLimitsPanel["open"];
   /** Flow: opens the chat's MCP tab; absent where the chat has none. */
   readonly openMcp: (() => void) | undefined;
+  /** Flow: empties the chat; absent for a draft. */
+  readonly clearChat: (() => void) | undefined;
   readonly clearUsageLimitsFor: UsageLimitsPanel["clearFor"];
   readonly needsLoadBalancing: boolean;
   readonly loadBalancing: DraftEnvironmentRouting["loadBalancing"];
@@ -299,6 +302,7 @@ export function useComposerSend(input: ComposerSendInput) {
     usageLimitsOffered,
     openUsageLimits,
     openMcp,
+    clearChat,
     clearUsageLimitsFor,
     needsLoadBalancing,
     loadBalancing,
@@ -428,6 +432,19 @@ export function useComposerSend(input: ComposerSendInput) {
       promptRef.current = "";
       setComposerDraftPrompt(composerDraftTarget, "");
       composerRef.current?.resetCursorState();
+      return;
+    }
+
+    if (
+      clearChat !== undefined &&
+      !directAnnotation &&
+      !draftHasNonPromptContent(composerDraftTarget) &&
+      isClearCommand(promptRef.current)
+    ) {
+      promptRef.current = "";
+      setComposerDraftPrompt(composerDraftTarget, "");
+      composerRef.current?.resetCursorState();
+      clearChat();
       return;
     }
 
