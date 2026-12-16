@@ -4,6 +4,7 @@ import {
   chatGroupMenuItem,
   updateChatGroups,
 } from "../chatGroups";
+import { useClearingChats } from "../clearingChats";
 import type { SidebarChatGroup } from "@t3tools/contracts/settings";
 import { attachSidebarTree, SIDEBAR_TREE_PROPS } from "../lib/sidebarTree";
 import { type EnvironmentId, type ScopedProjectRef } from "@t3tools/contracts";
@@ -1157,7 +1158,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             ),
           ),
         );
-  const threads = useQuietThreadShells();
+  const allThreads = useQuietThreadShells();
+  const clearingKeys = useClearingChats((state) => state.hiddenKeys);
+  const threads =
+    clearingKeys.size === 0
+      ? allThreads
+      : allThreads.filter((thread) => !clearingKeys.has(threadShellKey(thread)));
   const routeRowThreadKey =
     routeThreadRef === null
       ? null

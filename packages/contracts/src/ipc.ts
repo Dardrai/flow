@@ -1444,6 +1444,10 @@ export type ConfirmDialogVariant = "default" | "destructive";
 
 export interface ConfirmDialogOptions {
   readonly variant?: ConfirmDialogVariant;
+  /** Fork: names the action on the button; "Confirm" by default. */
+  readonly confirmLabel?: string;
+  /** Fork: horizontal center in window pixels, to sit over one column instead of the window. */
+  readonly centerX?: number;
 }
 
 export interface LocalApi {
