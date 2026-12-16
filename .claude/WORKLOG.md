@@ -1,15 +1,15 @@
 # Worklog
 
-Updated: 2026-12-16 08:15
+Updated: 2026-12-16 09:03
 
 ## Current focus
 
-- **Topic:** Manage Brains in the UI, and `/clear` for chats
+- **Topic:** Manage Brains in the UI, `/clear` for chats, chat groups in the sidebar
 - **Goal:** rename, delete and choose the icon of a local Brain; `/clear` replaces a chat with an empty one
-- **Branch:** feat/brain-management-and-clear, three commits from develop; released in 0.2.6
+- **Branch:** feat/brain-management-and-clear, six commits from develop; 0.2.6 is cut again with all of them
 - **Last step done:** focused tests, typecheck, lint and a click-through in an isolated Flow
 - **Next step:** the owner opens the pull requests
-- **Open questions / blockers:** the mobile app has no `/clear`; `flowApplyBrowserUpdate` missing in
+- **Open questions / blockers:** the mobile app has no `/clear` and no chat groups; groups are stored per device; `flowApplyBrowserUpdate` missing in
   `CLIENT_GUARDED_RPC_SCOPES`; `origin/feat/windows-desktop` unmerged
 
 ## Finished features
@@ -36,6 +36,7 @@ Updated: 2026-12-16 08:15
 
 ## History
 
+- 2026-12-16 09:03 - 0.2.6 cut again: Brain switcher with Edit, chat groups, `/clear` in place
 - 2026-12-16 08:15 - 0.2.6 cut with Brain rename, delete and icon, and `/clear`
 - 2026-12-10 09:07 - Linked environments renew their tokens (feat/peer-link-renewal), awaiting review
 - 2026-11-11 23:58 - 0.2.4 branches rebuilt and force-pushed; release run waits for the owner
