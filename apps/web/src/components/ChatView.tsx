@@ -1,3 +1,4 @@
+import { useClearThread } from "../hooks/useClearThread";
 import { useProjectBrainSetup } from "./brain/useProjectBrainSetup";
 import { useChatBrain } from "./brain/useChatBrain";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
@@ -1441,6 +1442,12 @@ export default function ChatView(props: ChatViewProps) {
   const openMcpSurfaceStable = useStableCallback(() => {
     if (activeThreadRef) {
       useRightPanelStore.getState().open(activeThreadRef, "mcp");
+    }
+  });
+  const clearThread = useClearThread();
+  const clearChatStable = useStableCallback(() => {
+    if (activeThreadRef) {
+      void clearThread(activeThreadRef);
     }
   });
   const openAgentsSurfaceStable = useStableCallback(() => {
@@ -2985,6 +2992,7 @@ export default function ChatView(props: ChatViewProps) {
     usageLimitsOffered,
     openUsageLimits,
     openMcp: isServerThread ? openMcpSurfaceStable : undefined,
+    clearChat: isServerThread ? clearChatStable : undefined,
     clearUsageLimitsFor,
     needsLoadBalancing,
     loadBalancing,
@@ -3817,6 +3825,7 @@ export default function ChatView(props: ChatViewProps) {
                                   : undefined
                               }
                               onMcpCommand={isServerThread ? openMcpSurfaceStable : undefined}
+                              onClearCommand={isServerThread ? clearChatStable : undefined}
                               environmentUnavailable={activeEnvironmentUnavailableState}
                               activePendingApproval={activePendingApproval}
                               pendingApprovals={pendingApprovals}

@@ -66,6 +66,7 @@ export function useComposerMenuItems({
   planModeUiEnabled,
   compactSlashCommandAvailable,
   mcpCommandAvailable,
+  clearCommandAvailable,
   selectedProvider,
   selectedProviderSkills,
   selectedProviderSlashCommands,
@@ -84,6 +85,7 @@ export function useComposerMenuItems({
   readonly compactSlashCommandAvailable: boolean;
   /** Flow: the chat can open an MCP tab. */
   readonly mcpCommandAvailable: boolean;
+  readonly clearCommandAvailable: boolean;
   readonly selectedProvider: ProviderDriverKind;
   readonly selectedProviderSkills: ServerProvider["skills"];
   readonly selectedProviderSlashCommands: ServerProvider["slashCommands"];
@@ -250,6 +252,17 @@ export function useComposerMenuItems({
               },
             ] as const)
           : []),
+        ...(clearCommandAvailable
+          ? ([
+              {
+                id: "slash:clear",
+                type: "slash-command",
+                command: "clear",
+                label: "/clear",
+                description: "Delete this chat's messages and start over",
+              },
+            ] as const)
+          : []),
       ] satisfies ReadonlyArray<Extract<ComposerCommandItem, { type: "slash-command" }>>;
       const slashMenuSkills = getProviderSkillsForSlashMenu(
         selectedProviderSkills,
@@ -281,7 +294,8 @@ export function useComposerMenuItems({
       const visibleProviderSlashCommandItems = providerSlashCommandItems.filter(
         (item) =>
           (item.command.name !== "compact" || compactSlashCommandAvailable) &&
-          !(mcpCommandAvailable && item.command.name === "mcp"),
+          !(mcpCommandAvailable && item.command.name === "mcp") &&
+          !(clearCommandAvailable && item.command.name === "clear"),
       );
       const slashCommandItems = slashCommandItemsForPromptPosition(
         [...builtInSlashCommandItems, ...visibleProviderSlashCommandItems, ...skillItems],
