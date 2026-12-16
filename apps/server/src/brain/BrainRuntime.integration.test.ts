@@ -628,6 +628,13 @@ describe("native brain persistence", () => {
             name: "FIRST",
           });
           expect(recovered.projectBrainId(otherProject.id)).toBe(deletedId);
+          const icon = { kind: "emoji", emoji: "🎧" } as const;
+          await recovered.command({ action: "setIcon", workspaceId: deletedId, icon });
+          expect(decodeRegistry(await NodeFSP.readFile(file, "utf8"))[0]?.icon).toEqual(icon);
+          await recovered.command({ action: "setIcon", workspaceId: deletedId, icon: null });
+          expect(decodeRegistry(await NodeFSP.readFile(file, "utf8"))[0]).not.toHaveProperty(
+            "icon",
+          );
           await recovered.bindThread("own-brain-chat", deletedId);
           await recovered.command({ action: "delete", workspaceId: deletedId });
           const remaining = (await recovered.state()).workspaces;

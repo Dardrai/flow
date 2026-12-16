@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { BrainCommand, BrainState, EnvironmentId } from "@t3tools/contracts";
 import type { SidebarProjectGroupMember } from "../../sidebarProjectGrouping";
@@ -121,11 +122,29 @@ export function ProjectBrainSettings({
                 ...choices.map((brain) => ({
                   value: brain.id,
                   label: brain.name,
-                  icon: <BrainIcon id={brain.id} />,
+                  icon: <BrainIcon brain={brain} />,
                 })),
               ]}
               onChange={(value) => void bind(value === "none" ? null : value)}
             />
+            {targets.length === 1 && choices.some((brain) => brain.id === selected) && (
+              <Button
+                size="sm"
+                variant="outline"
+                render={
+                  <Link
+                    to="/brain"
+                    search={{
+                      brain: selected,
+                      environment: targets[0]!.environmentId,
+                      settings: true,
+                    }}
+                  />
+                }
+              >
+                Edit brain
+              </Button>
+            )}
             {targets.length === 1 && (
               <Button
                 size="sm"

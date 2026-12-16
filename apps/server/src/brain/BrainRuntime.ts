@@ -52,6 +52,7 @@ type Source = { -readonly [K in keyof BrainSource]: BrainSource[K] };
 type Workspace = {
   id: string;
   name: string;
+  icon?: NonNullable<BrainWorkspace["icon"]>;
   cli: BrainWorkspace["cli"];
   sources: Source[];
   projectIds: ProjectId[];
@@ -719,6 +720,7 @@ export class BrainRuntime {
                 result = {
                   ...remote,
                   id: workspace.id,
+                  ...(workspace.icon ? { icon: workspace.icon } : {}),
                   remote: {
                     ...workspace.remote,
                     status: !metadataOnly && client.cache?.error ? "error" : "ready",
@@ -1026,6 +1028,25 @@ export class BrainRuntime {
     const workspace = this.workspace(command.workspaceId);
     if (command.action === "rename") {
       await this.renameWorkspace(workspace, command.name);
+      return null;
+    }
+    if (command.action === "setIcon") {
+      const previous = workspace.icon;
+      if (command.icon) {
+        workspace.icon = command.icon;
+      } else {
+        delete workspace.icon;
+      }
+      try {
+        await this.save();
+      } catch (error) {
+        if (previous) {
+          workspace.icon = previous;
+        } else {
+          delete workspace.icon;
+        }
+        throw error;
+      }
       return null;
     }
     if (command.action === "delete") {

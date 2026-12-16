@@ -1,7 +1,8 @@
-# Rename or delete a Brain
+# Rename, restyle or delete a Brain
 
 Select the Brain on the **Brain** page and open **Brain settings** (the gear). Renaming keeps
-its knowledge, projects and chats connected.
+its knowledge, projects and chats connected. **Choose icon** picks an icon, emoji or letters, shown
+on every device that uses this computer.
 
 **Delete Brain** permanently removes a local Brain's knowledge graph, docs, skills and conversation
 notes. Its projects and chats stay, without a Brain. Cancel running indexing first. A Cloud Brain is

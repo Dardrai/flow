@@ -4,7 +4,7 @@ import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render } from "../../../test/render";
-import { BrainIdentitySettings } from "./BrainIdentitySettings";
+import { BrainIconSetting, BrainIdentitySettings } from "./BrainIdentitySettings";
 
 const deleted: BrainResponse = {
   state: {
@@ -44,4 +44,22 @@ it("renames with the trimmed name and deletes only after the name is typed", asy
   await userEvent.click(confirm);
   expect(send).toHaveBeenLastCalledWith({ action: "delete", workspaceId: "brain" });
   await vi.waitFor(() => expect(onDeleted).toHaveBeenCalledOnce());
+});
+
+it("saves an icon picked in the dialog and can reset it", async () => {
+  const send = vi.fn(async () => deleted);
+  const icon = { kind: "emoji", emoji: "🎧" } as const;
+  await using screen = await render(
+    <BrainIconSetting
+      workspace={{ id: "brain", name: "Renamed", icon }}
+      send={send}
+      busy={false}
+    />,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Choose icon" }));
+  await expect.element(screen.getByText("Choose Brain icon")).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Save icon" }));
+  expect(send).toHaveBeenLastCalledWith({ action: "setIcon", workspaceId: "brain", icon });
+  await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+  expect(send).toHaveBeenLastCalledWith({ action: "setIcon", workspaceId: "brain", icon: null });
 });

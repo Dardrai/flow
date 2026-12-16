@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Brain icons.** Brain settings has the project icon picker for a Brain: icons with a color, emoji
+  or letters. A project's Brain setting links there with Edit brain.
 - **Rename and delete Brains.** Brain settings renames a local Brain and deletes it with its graph,
   docs, skills and notes after you type its name. Projects and chats that used it stay, without a
   Brain. `flow brains rename` and `flow brains delete` do the same from the command line.

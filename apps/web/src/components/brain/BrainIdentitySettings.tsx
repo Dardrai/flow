@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { BrainWorkspace } from "@t3tools/contracts";
 import {
   AlertDialog,
@@ -12,8 +12,74 @@ import {
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import type { SendBrainCommand } from "./BrainControls";
+import { BrainIcon } from "./BrainIcon";
+
+// The picker brings every Lucide icon, so it loads only when opened.
+const ProjectIconPickerDialog = lazy(() =>
+  import("../settings/ProjectIconPickerDialog").then((module) => ({
+    default: module.ProjectIconPickerDialog,
+  })),
+);
 
 const UNREACHABLE = "Could not reach this brain. Reconnect and retry.";
+
+/** Fork-only: picks a Brain's icon with the project icon dialog. */
+export function BrainIconSetting({
+  workspace,
+  send,
+  busy,
+}: {
+  workspace: Pick<BrainWorkspace, "id" | "name" | "icon">;
+  send: SendBrainCommand;
+  busy: boolean;
+}) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save(icon: BrainWorkspace["icon"] | null) {
+    setError("");
+    const result = await send({
+      action: "setIcon",
+      workspaceId: workspace.id,
+      icon: icon ?? null,
+    });
+    setError(result ? (result.error ?? "") : UNREACHABLE);
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm">Icon</p>
+      <div className="flex items-center gap-2">
+        <BrainIcon brain={workspace} className="size-6" />
+        <Button variant="outline" disabled={busy} onClick={() => setPickerOpen(true)}>
+          Choose icon
+        </Button>
+        {workspace.icon && (
+          <Button variant="ghost" disabled={busy} onClick={() => void save(null)}>
+            Reset
+          </Button>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {pickerOpen && (
+        <Suspense fallback={null}>
+          <ProjectIconPickerDialog
+            title="Choose Brain icon"
+            current={workspace.icon ?? null}
+            projectName={workspace.name}
+            open
+            onOpenChange={setPickerOpen}
+            onSelect={(icon) => void save(icon)}
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+}
 
 /** Fork-only: renames or deletes a local Brain. */
 export function BrainIdentitySettings({

@@ -243,7 +243,7 @@ export function ConnectedProjectsTable(props: {
               ...(state?.workspaces ?? []).map((entry) => ({
                 value: entry.id,
                 label: entry.name,
-                icon: <BrainIcon id={entry.id} />,
+                icon: <BrainIcon brain={entry} />,
               })),
             ]}
             onChange={(value) =>

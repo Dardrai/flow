@@ -24,7 +24,7 @@ import { BrainDocumentLibrary } from "./BrainDocuments";
 import { BrainSources, BrainIndexing } from "./BrainSources";
 import { BrainSelect, CreateBrainDialog, ConnectCloudDialog } from "./BrainControls";
 import { SearchableSelect } from "../SearchableSelect";
-import { BrainIdentitySettings } from "./BrainIdentitySettings";
+import { BrainIconSetting, BrainIdentitySettings } from "./BrainIdentitySettings";
 import { ConnectedProjectsTable } from "./ConnectedProjectsTable";
 import { Button } from "../ui/button";
 import {
@@ -282,7 +282,7 @@ function BrainController({
                 options={(state?.workspaces ?? []).map((item) => ({
                   value: item.id,
                   label: item.name,
-                  icon: <BrainIcon id={item.id} />,
+                  icon: <BrainIcon brain={item} />,
                 }))}
                 onChange={(value) => onSelectionChange(value, environmentId)}
               />
@@ -497,6 +497,9 @@ function BrainController({
                     reached its usage limit.
                   </p>
                 </div>
+              )}
+              {workspace && !workspace.migration && (
+                <BrainIconSetting workspace={workspace} send={send} busy={busy} />
               )}
               {workspace && !workspace.remote && !workspace.migration && (
                 <BrainIdentitySettings
