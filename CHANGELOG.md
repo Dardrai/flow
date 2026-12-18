@@ -11,8 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **Group chats by topic.** Right-click a chat and choose Group to collect chats under a name of your
-  own. Groups sit above the other chats and keep the order you drag them into. Each device keeps its
-  own groups.
+  own. Groups sit above the other chats and keep the order you drag them into. Groups are saved on the
+  server, so every browser and device connected to it shows the same ones.
 - **/clear empties a chat.** It deletes the messages and the agent's memory of them and leaves an
   empty chat with the same name, model and folder in the same place in the sidebar, after the same
   confirmation as deleting.

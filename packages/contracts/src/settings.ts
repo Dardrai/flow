@@ -521,6 +521,7 @@ export const ClientSettingsSchema = Schema.Struct({
   // the boring sidebar; the boring sidebar toggle clears it.
   legacySidebarEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   sidebarWorkingShelfEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  // Fork: chat groups from before they moved to the host; migrated there, then emptied.
   sidebarChatGroups: Schema.Array(SidebarChatGroup).pipe(
     Schema.withDecodingDefault(Effect.succeed([])),
   ),
@@ -1320,6 +1321,8 @@ export const ServerSettings = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
   sidebarAutoSettleOnMerge: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  // Fork setting: the sidebar's chat groups, kept on the host so every browser of it shows them.
+  chatGroups: Schema.Array(SidebarChatGroup).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
   // Fork setting: off turns every pull/merge request feature off, on the server
   // (background lookups, PR-based settling, PR requests) and in every client.
   pullRequestsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
@@ -1682,6 +1685,7 @@ export const ServerSettingsPatch = Schema.Struct({
   idleCompaction: Schema.optionalKey(IdleCompactionMode),
   sidebarAutoSettleKeepPullRequests: Schema.optionalKey(Schema.Boolean),
   sidebarAutoSettleOnMerge: Schema.optionalKey(Schema.Boolean),
+  chatGroups: Schema.optionalKey(Schema.Array(SidebarChatGroup)),
   pullRequestsEnabled: Schema.optionalKey(Schema.Boolean),
   brainNotesAgent: Schema.optionalKey(Schema.Boolean),
   brainAutoDocs: Schema.optionalKey(Schema.Boolean),

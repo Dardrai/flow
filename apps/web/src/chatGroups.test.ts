@@ -1,6 +1,11 @@
 import { expect, it } from "vite-plus/test";
 
-import { assignChatsToGroup, chatGroupRowId, dropChatInGroups } from "./chatGroups";
+import {
+  assignChatsToGroup,
+  chatGroupRowId,
+  dropChatInGroups,
+  resolveChatGroups,
+} from "./chatGroups";
 
 const groups = [
   { id: "one", name: "One", collapsed: false, threadKeys: ["a", "offline", "b"] },
@@ -43,4 +48,14 @@ it.each([
   ["up onto the first header", "b", chatGroupRowId("one"), [["b", "a", "offline"], ["c"]]],
 ])("drops a chat %s and keeps chats that are not on screen", (_case, active, over, expected) => {
   expect(keysOf(dropChatInGroups(groups, visible, active, over))).toEqual(expected);
+});
+
+it("shows a write until the host echoes it, and local groups only without a host", () => {
+  const host = groups.slice(0, 1);
+  const next = groups.slice(1);
+  expect(resolveChatGroups(null, groups, null)).toBe(groups);
+  expect(resolveChatGroups(host, groups, null)).toBe(host);
+  expect(resolveChatGroups(host, groups, { base: host, next })).toBe(next);
+  const echoed = [...next];
+  expect(resolveChatGroups(echoed, groups, { base: host, next })).toBe(echoed);
 });
