@@ -3,6 +3,7 @@ import { expect, it } from "vite-plus/test";
 import {
   assignChatsToGroup,
   chatGroupRowId,
+  dropChatGroup,
   dropChatInGroups,
   resolveChatGroups,
 } from "./chatGroups";
@@ -58,4 +59,14 @@ it("shows a write until the host echoes it, and local groups only without a host
   expect(resolveChatGroups(host, groups, { base: host, next })).toBe(next);
   const echoed = [...next];
   expect(resolveChatGroups(echoed, groups, { base: host, next })).toBe(echoed);
+});
+
+it.each([
+  ["down onto the next group", "one", "two", ["two", "one", "three"]],
+  ["down onto the last group", "one", "three", ["two", "three", "one"]],
+  ["up onto the first group", "three", "one", ["three", "one", "two"]],
+  ["onto itself", "two", "two", ["one", "two", "three"]],
+])("drops a group %s", (_case, active, over, expected) => {
+  const three = [...groups, { id: "three", name: "Three", collapsed: false, threadKeys: [] }];
+  expect(dropChatGroup(three, active, over).map((group) => group.id)).toEqual(expected);
 });

@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Drag chat groups.** Drag a group by its name to put it above or below the other groups.
+
 ### Changed
 
 - **Chat groups are saved on the server.** Every browser and device connected to the same server

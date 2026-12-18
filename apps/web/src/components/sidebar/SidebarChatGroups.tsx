@@ -11,6 +11,7 @@ import { cn } from "~/lib/utils";
 import {
   assignChatsToGroup,
   chatGroupRowId,
+  dropChatGroup,
   dropChatInGroups,
   moveChatGroup,
   patchChatGroup,
@@ -23,7 +24,7 @@ import { resolveSidebarFolderDot, resolveThreadLastVisitedAt } from "../Sidebar.
 import { SidebarPointerSensor } from "../Sidebar.pointer";
 import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
 import { FOLDER_DOT_CLASS_NAME, FOLDER_DOT_LABEL } from "./SidebarProjectFolderHeader";
-import { SIDEBAR_SORTABLE_DRAG_DISABLED } from "./SidebarThreadRow";
+import { SIDEBAR_SORTABLE_DRAG_DISABLED, SIDEBAR_SORTABLE_DRAG_ENABLED } from "./SidebarThreadRow";
 
 const DRAG_DISTANCE = 6;
 
@@ -110,9 +111,9 @@ function GroupHeader({
   const rowId = chatGroupRowId(group.id);
   const renaming = useChatGroupRename((state) => state.groupId === group.id);
   const localLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
-  const { setNodeRef, transform, transition } = useSortable({
+  const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: rowId,
-    disabled: SIDEBAR_SORTABLE_DRAG_DISABLED,
+    disabled: renaming ? SIDEBAR_SORTABLE_DRAG_DISABLED : SIDEBAR_SORTABLE_DRAG_ENABLED,
   });
   const dot = resolveSidebarFolderDot(
     hiddenThreads.map((thread) => ({
@@ -150,7 +151,8 @@ function GroupHeader({
   return (
     <div
       ref={setNodeRef}
-      className="flex h-8 items-center"
+      {...listeners}
+      className={cn("flex h-8 items-center", isDragging && "relative z-10 opacity-80")}
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
       {renaming ? (
@@ -221,8 +223,21 @@ export function SidebarChatGroups({
       containerRef.current = null;
     };
   };
+  const groupIdOf = (id: string) =>
+    views.find(
+      ({ group, threads }) =>
+        chatGroupRowId(group.id) === id || threads.some((thread) => threadKeyOf(thread) === id),
+    )?.group.id;
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     const key = String(active.id);
+    const draggedGroup = views.find(({ group }) => chatGroupRowId(group.id) === key)?.group;
+    if (draggedGroup) {
+      const overGroupId = over ? groupIdOf(String(over.id)) : undefined;
+      if (overGroupId) {
+        updateChatGroups((groups) => dropChatGroup(groups, draggedGroup.id, overGroupId));
+      }
+      return;
+    }
     const bottom = containerRef.current?.getBoundingClientRect().bottom;
     const droppedTop = active.rect.current.translated?.top;
     if (bottom !== undefined && droppedTop !== undefined && droppedTop > bottom) {

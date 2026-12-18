@@ -191,6 +191,18 @@ export function moveChatGroup(groups: Groups, groupId: string, offset: -1 | 1): 
   return next;
 }
 
+/** Moves a dragged group to the place of the group it was dropped on, before or after it. */
+export function dropChatGroup(groups: Groups, groupId: string, overGroupId: string): Groups {
+  const from = groups.findIndex((group) => group.id === groupId);
+  const to = groups.findIndex((group) => group.id === overGroupId);
+  if (from < 0 || to < 0 || from === to) {
+    return groups;
+  }
+  const next = [...groups];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}
+
 export function replaceGroupedChat(groups: Groups, from: string, to: string): Groups {
   return groups.map((group) =>
     group.threadKeys.includes(from)
