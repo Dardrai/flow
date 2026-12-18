@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 
 import {
   completeConfirmDialogClose,
@@ -63,6 +63,8 @@ export function ConfirmDialogHost() {
   const centerX = state.status === "idle" ? undefined : state.centerX;
   const onCancel = () => respondToConfirmDialog(false);
   const onConfirm = () => respondToConfirmDialog(true);
+  // Like window.confirm, Enter accepts: the confirm button takes focus instead of Cancel.
+  const confirmRef = useRef<HTMLButtonElement>(null);
 
   return (
     <AlertDialog
@@ -75,6 +77,7 @@ export function ConfirmDialogHost() {
       }}
     >
       <AlertDialogPopup
+        initialFocus={confirmRef}
         {...(centerX === undefined ? {} : { style: { left: centerX - window.innerWidth / 2 } })}
       >
         <AlertDialogHeader>
@@ -87,7 +90,7 @@ export function ConfirmDialogHost() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
-          <Button variant={confirmVariant} onClick={onConfirm}>
+          <Button ref={confirmRef} variant={confirmVariant} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </AlertDialogFooter>

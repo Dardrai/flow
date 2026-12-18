@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Enter confirms.** Confirmation dialogs (such as /clear and deleting a chat) focus their
+  confirm button, so Enter accepts them like a system dialog. Escape still cancels.
+
 ## [0.2.6] - 2026-12-16
 
 ### Added
