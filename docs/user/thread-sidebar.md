@@ -139,7 +139,8 @@ of it or within it; new activity does not change their order. Right-click a grou
 move or delete it. Deleting a group keeps its threads.
 
 Adding a thread to a group pins it, and it stays pinned when you take it out. A snoozed or settled
-thread leaves the group until it is back. Each device keeps its own groups.
+thread leaves the group until it is back. Groups are saved on the server, so every browser and
+device connected to it shows the same groups.
 
 ### Fold working threads (beta)
 

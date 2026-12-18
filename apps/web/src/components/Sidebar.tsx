@@ -3,6 +3,7 @@ import {
   assignChatsToGroup,
   chatGroupMenuItem,
   updateChatGroups,
+  useChatGroups,
 } from "../chatGroups";
 import { useClearingChats } from "../clearingChats";
 import type { SidebarChatGroup } from "@t3tools/contracts/settings";
@@ -527,7 +528,7 @@ function useSidebarThreads(input: {
   const settledVisibleCount =
     settledTail.scopeKey === projectScopeKey ? settledTail.count : SETTLED_TAIL_INITIAL_COUNT;
 
-  const storedChatGroups = useClientSettings((s) => s.sidebarChatGroups);
+  const storedChatGroups = useChatGroups();
   const partitioned = partitionSidebarThreads({
     threads,
     scopedProjectKeys,

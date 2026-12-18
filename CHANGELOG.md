@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Chat groups are saved on the server.** Every browser and device connected to the same server
+  shows the same groups; groups a browser kept on its own move to the server the next time it opens.
+
 ### Fixed
 
 - **Enter confirms.** Confirmation dialogs (such as /clear and deleting a chat) focus their
