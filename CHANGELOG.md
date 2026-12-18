@@ -27,6 +27,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Drag with project folders on.** Chats outside a group, such as pinned ones, can be dragged again
+  in the boring sidebar, to reorder them or drop them into a group. Only chats inside a project folder
+  stay in place.
 - **Enter confirms.** Confirmation dialogs (such as /clear and deleting a chat) focus their
   confirm button, so Enter accepts them like a system dialog. Escape still cancels.
 
