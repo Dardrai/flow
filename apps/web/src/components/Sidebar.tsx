@@ -3355,7 +3355,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             sortableDisabled={
                               renamingThreadKey === threadKey ||
                               (groupRow === undefined &&
-                                (projectFolders !== null ||
+                                (folderRow !== undefined ||
                                   !draggableThreadKeys.has(threadKey) ||
                                   optimisticDrop !== null))
                             }
