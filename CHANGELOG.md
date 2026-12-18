@@ -24,6 +24,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   docs, skills and notes after you type its name. Projects and chats that used it stay, without a
   Brain. `flow brains rename` and `flow brains delete` do the same from the command line.
 
+### Fixed
+
+- **Enter confirms.** Confirmation dialogs (such as /clear and deleting a chat) focus their
+  confirm button, so Enter accepts them like a system dialog. Escape still cancels.
+
 ## [0.2.4] - 2026-11-11
 
 ### Added
