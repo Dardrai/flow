@@ -135,11 +135,12 @@ open.
 
 On web and desktop, right-click a thread and choose **Group → New group** to collect threads under a
 name of your own, such as a topic. Groups sit above the other threads. Drag threads into a group, out
-of it or within it; new activity does not change their order. Right-click a group's name to rename,
-move or delete it. Deleting a group keeps its threads.
+of it or within it; new activity does not change their order. Drag a group by its name to reorder
+the groups, or right-click the name to rename, move or delete it. Deleting a group keeps its threads.
 
 Adding a thread to a group pins it, and it stays pinned when you take it out. A snoozed or settled
-thread leaves the group until it is back. Each device keeps its own groups.
+thread leaves the group until it is back. Groups are saved on the server, so every browser and
+device connected to it shows the same groups.
 
 ### Fold working threads (beta)
 
